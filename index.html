@@ -47,18 +47,34 @@ if(!key) $('setup').open=true;
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 45%)`};
 function saveKey(){key=$('key').value.trim();S('gkey',key);$('key').value='';$('setup').open=false;say('Key saved.')}
 function say(m){$('msg').textContent=m}
+const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest'];
 async function ask(prompt){
-  if(!key){$('setup').open=true;throw new Error('Add your Gemini key first.')}
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),
-   {method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  const d=await r.json();
-  if(!r.ok) throw new Error(d.error?.message||'Request failed. Check your key and internet.');
-  return JSON.parse(d.candidates[0].content.parts[0].text);
+  if(!key){$('setup').open=true;throw new Error('Add your Gemini key first (tap "Gemini key" at the top).')}
+  let last='';
+  const order=[L('goodmodel'),...MODELS].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  for(const m of order){
+    let r,d;
+    try{
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),
+       {method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+      d=await r.json();
+    }catch(e){throw new Error('No internet or blocked connection. Check your network and try again.')}
+    if(r.ok){
+      try{
+        let t=d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
+        S('goodmodel',m);return JSON.parse(t);
+      }catch(e){last='AI reply was unreadable. Tap the button again.';continue}
+    }
+    last=d.error?.message||'Request failed';
+    if(r.status===400&&/API key/i.test(last))throw new Error('Your API key looks wrong. Re-paste it in "Gemini key".');
+    if(r.status===429)throw new Error('Free limit reached for now. Wait a minute and try again.');
+  }
+  throw new Error(last);
 }
 function addBook(){
   const t=$('t').value.trim(),a=$('a').value.trim();if(!t)return;
-  books.push({id:Date.now(),title:t,author:a});S('books',books);$('t').value=$('a').value='';render();
+  const id=Date.now();books.push({id,title:t,author:a});S('books',books);$('t').value=$('a').value='';render();details(id);
 }
 function removeBook(id){books=books.filter(b=>b.id!==id);S('books',books);render()}
 async function details(id){
@@ -68,13 +84,14 @@ async function details(id){
     b.info=d;if(!b.author)b.author=d.author;S('books',books);render();say('');
   }catch(e){say(e.message)}
 }
+function buy(t,a){const id=Date.now();books.push({id,title:t,author:a});S('books',books);render();details(id)}
 async function recommend(){
   if(!books.length){say('Add some books first.');return}
   say('Finding recommendations...');
   try{
     const list=books.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ');
     const d=await ask(`I own these books: ${list}. Recommend 6 other books I do NOT own, based on my authors and genres (include a mix of more by the same authors and similar authors). Return JSON array: [{"title":string,"author":string,"genre":string,"why":string (one sentence)}].`);
-    $('recs').innerHTML=d.map(r=>`<div class="book" style="--c:${hue(r.title)}"><b>${esc(r.title)}</b><br><span class="mute">${esc(r.author)}</span> <span class="tag">${esc(r.genre)}</span><p>${esc(r.why)}</p></div>`).join('');say('');
+    $('recs').innerHTML=d.map(r=>`<div class="book" style="--c:${hue(r.title)}"><b>${esc(r.title)}</b><br><span class="mute">${esc(r.author)}</span> <span class="tag">${esc(r.genre)}</span><p>${esc(r.why)}</p><button class="ghost" onclick="buy('${esc(r.title).replace(/'/g,'&#39;')}','${esc(r.author).replace(/'/g,'&#39;')}')">I bought this</button></div>`).join('');say('');
   }catch(e){say(e.message)}
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
