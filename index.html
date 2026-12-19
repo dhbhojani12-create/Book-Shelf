@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Bookshelf</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--ink:#1b2430;--mute:#667085;--line:#dfe3ea;--card:#fff;--acc:#2b4bdb}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#eef1f5;--mute:#98a2b3;--line:#2a313c;--card:#1b212a;--acc:#7f98ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;padding:16px;max-width:640px;margin:auto}
+h1{font-size:26px;margin:8px 0 2px}h2{font-size:18px;margin:24px 0 8px}p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+input,button{font:inherit}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin:4px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 14px;margin:4px 4px 4px 0}
+button.ghost{background:none;color:var(--acc);border:1px solid var(--line)}
+.book{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:8px;padding:12px;margin:10px 0}
+.book b{font-size:17px}.tag{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0;color:var(--mute)}
+.chips span{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 11px;margin:3px 4px 3px 0;font-size:14px}
+.hide{display:none}details{margin-top:6px}
+</style></head><body>
+<h1>My Bookshelf</h1>
+<p class="mute">Add books you've bought. Get summaries, reviews, and what to read next.</p>
+
+<details id="setup"><summary>Gemini key (one-time setup)</summary>
+<p class="mute">Get a free key at aistudio.google.com/apikey, paste it here. It stays on this phone only.</p>
+<input id="key" type="password" placeholder="Paste Gemini API key">
+<button onclick="saveKey()">Save key</button></details>
+
+<h2>Add a book</h2>
+<input id="t" placeholder="Book title">
+<input id="a" placeholder="Author (optional)">
+<button onclick="addBook()">Add book</button>
+
+<h2>Authors you buy most</h2><div id="authors" class="chips"></div>
+
+<h2>Your books</h2><div id="list"></div>
+
+<h2>What to read next</h2>
+<button onclick="recommend()">Recommend books</button>
+<div id="recs"></div>
+<p id="msg" class="mute"></p>
+
+<script>
+const $=id=>document.getElementById(id);
+const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let books=L('books')||[], key=L('gkey')||'';
+if(!key) $('setup').open=true;
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 45%)`};
+function saveKey(){key=$('key').value.trim();S('gkey',key);$('key').value='';$('setup').open=false;say('Key saved.')}
+function say(m){$('msg').textContent=m}
+async function ask(prompt){
+  if(!key){$('setup').open=true;throw new Error('Add your Gemini key first.')}
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),
+   {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error?.message||'Request failed. Check your key and internet.');
+  return JSON.parse(d.candidates[0].content.parts[0].text);
+}
+function addBook(){
+  const t=$('t').value.trim(),a=$('a').value.trim();if(!t)return;
+  books.push({id:Date.now(),title:t,author:a});S('books',books);$('t').value=$('a').value='';render();
+}
+function removeBook(id){books=books.filter(b=>b.id!==id);S('books',books);render()}
+async function details(id){
+  const b=books.find(x=>x.id===id);say('Getting details for '+b.title+'...');
+  try{
+    const d=await ask(`Book: "${b.title}"${b.author?' by '+b.author:''}. Return JSON: {"author":string,"genre":string,"themes":[string],"summary":string (3 sentences, no spoilers),"review":string (balanced 3 sentences: strengths, weaknesses, who will like it),"rating":string (approx out of 5)}. If unsure the book exists, say so in summary.`);
+    b.info=d;if(!b.author)b.author=d.author;S('books',books);render();say('');
+  }catch(e){say(e.message)}
+}
+async function recommend(){
+  if(!books.length){say('Add some books first.');return}
+  say('Finding recommendations...');
+  try{
+    const list=books.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ');
+    const d=await ask(`I own these books: ${list}. Recommend 6 other books I do NOT own, based on my authors and genres (include a mix of more by the same authors and similar authors). Return JSON array: [{"title":string,"author":string,"genre":string,"why":string (one sentence)}].`);
+    $('recs').innerHTML=d.map(r=>`<div class="book" style="--c:${hue(r.title)}"><b>${esc(r.title)}</b><br><span class="mute">${esc(r.author)}</span> <span class="tag">${esc(r.genre)}</span><p>${esc(r.why)}</p></div>`).join('');say('');
+  }catch(e){say(e.message)}
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const n={};books.forEach(b=>{if(b.author)n[b.author]=(n[b.author]||0)+1});
+  $('authors').innerHTML=Object.entries(n).sort((x,y)=>y[1]-x[1]).map(([a,c])=>`<span>${esc(a)} · ${c}</span>`).join('')||'<span class="mute">None yet</span>';
+  $('list').innerHTML=books.map(b=>{const i=b.info;return `<div class="book" style="--c:${hue(b.title)}">
+   <b>${esc(b.title)}</b><br><span class="mute">${esc(b.author||'Author unknown')}</span>
+   ${i?`<p><span class="tag">${esc(i.genre)}</span><span class="tag">${esc(i.rating)}</span>${(i.themes||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</p><p>${esc(i.summary)}</p><p><i>${esc(i.review)}</i></p>`:''}
+   <button class="ghost" onclick="details(${b.id})">${i?'Refresh':'Summary and review'}</button>
+   <button class="ghost" onclick="removeBook(${b.id})">Remove</button></div>`}).join('')||'<p class="mute">No books yet. Add your first one above.</p>';
+}
+render();
+</script></body></html>
