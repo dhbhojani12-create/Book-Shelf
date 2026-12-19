@@ -4,105 +4,196 @@
 <title>My Bookshelf</title>
 <link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f9;--ink:#1b2430;--mute:#667085;--line:#dfe3ea;--card:#fff;--acc:#2b4bdb}
-@media(prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#eef1f5;--mute:#98a2b3;--line:#2a313c;--card:#1b212a;--acc:#7f98ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;padding:16px;max-width:640px;margin:auto}
-h1{font-size:26px;margin:8px 0 2px}h2{font-size:18px;margin:24px 0 8px}p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
-input,button{font:inherit}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin:4px 0}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 14px;margin:4px 4px 4px 0}
-button.ghost{background:none;color:var(--acc);border:1px solid var(--line)}
-.book{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:8px;padding:12px;margin:10px 0}
-.book b{font-size:17px}.tag{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0;color:var(--mute)}
-.chips span{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 11px;margin:3px 4px 3px 0;font-size:14px}
-.hide{display:none}details{margin-top:6px}
+:root{--wall:#1f3a3d;--wood:#8a5a34;--woodd:#5e3a1e;--ink:#f2efe8;--mute:#a9bcbc;--card:#fbf8f1;--dark:#222;--acc:#e0b04a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;padding:16px 14px 100px;max-width:640px;margin:auto}
+h1{font-size:26px;margin:6px 0 2px}h2{font-size:17px;margin:26px 0 10px}p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+input,button{font:inherit}
+input{width:100%;padding:11px;border:0;border-radius:8px;background:#fff;color:#222;margin:4px 0}
+button{background:var(--acc);color:#2a1d05;border:0;border-radius:8px;padding:10px 14px;margin:4px 6px 4px 0;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff55}
+details{background:#ffffff14;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer}
+.panel{background:#ffffff14;border-radius:10px;padding:10px 12px}
+.seg{display:flex;gap:6px;margin-bottom:6px}.seg button{background:transparent;color:var(--ink);border:1px solid #ffffff55;margin:0}
+.seg button.on{background:var(--acc);color:#2a1d05;border-color:var(--acc)}
+.gh{font-size:16px;margin:20px 0 0;color:var(--acc)}.gh small{color:var(--mute);font-weight:400}
+.page{display:none}.page.on{display:block}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#14282a;border-top:1px solid #ffffff22;z-index:8;padding-bottom:env(safe-area-inset-bottom,0)}
+#nav button{flex:1;background:none;color:var(--mute);border-radius:0;margin:0;padding:14px 4px;font-weight:600}
+#nav button.on{color:var(--acc);box-shadow:0 -3px 0 var(--acc) inset}
+.chips span{display:inline-block;background:#ffffff1a;border-radius:14px;padding:3px 11px;margin:3px 4px 3px 0;font-size:14px}
+/* shelf */
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end;padding:14px 14px 0;min-height:150px;
+  background:linear-gradient(#0000,#00000040);border-radius:4px 4px 0 0;margin-top:6px}
+.plank{height:16px;background:linear-gradient(var(--wood),var(--woodd));border-radius:0 0 4px 4px;box-shadow:0 10px 14px #0007;margin-bottom:10px}
+.bk{position:relative;aspect-ratio:2/3;border-radius:2px 5px 5px 2px;cursor:pointer;background:none;padding:0;margin:0;border:0;
+  box-shadow:-3px 0 0 #0004 inset,4px 4px 10px #0009;overflow:hidden;transition:transform .15s;transform-origin:bottom}
+.bk:active{transform:translateY(-6px)}
+.cv{position:absolute;inset:0;background:hsl(var(--h) 40% 32%);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-weight:700;font-size:13px;line-height:1.25;color:#fff;border-left:5px solid #0003}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.empty{padding:30px 10px;text-align:center;color:var(--mute);grid-column:1/-1}
+/* sheet */
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+#sheet{background:var(--card);color:#222;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+#sheet .top{display:flex;gap:14px}#sheet .bk{width:34%;flex:none;cursor:default}
+.tag{display:inline-block;background:#0000000f;border-radius:12px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0}
+#sheet button.ghost{color:#222;border-color:#0003}
+#msg{position:fixed;left:0;right:0;bottom:58px;background:#000c;color:#fff;padding:10px 14px;font-size:14px;display:none;z-index:10}
 </style></head><body>
 <h1>My Bookshelf</h1>
-<p class="mute">Add books you've bought. Get summaries, reviews, and what to read next.</p>
 
-<details id="setup"><summary>Gemini key (one-time setup)</summary>
-<p class="mute">Get a free key at aistudio.google.com/apikey, paste it here. It stays on this phone only.</p>
-<input id="key" type="password" placeholder="Paste Gemini API key">
-<button onclick="saveKey()">Save key</button></details>
-
-<h2>Add a book</h2>
-<input id="t" placeholder="Book title">
-<input id="a" placeholder="Author (optional)">
-<button onclick="addBook()">Add book</button>
-
+<section class="page" id="p-shelf">
+<p class="mute">Tap a book for its summary and review.</p>
 <h2>Authors you buy most</h2><div id="authors" class="chips"></div>
+<h2>Your shelf</h2>
+<div class="seg" id="seg"><button data-v="all" onclick="setView('all')">All</button><button data-v="genre" onclick="setView('genre')">By genre</button><button data-v="author" onclick="setView('author')">By author</button></div>
+<div id="shelf"></div>
+</section>
 
-<h2>Your books</h2><div id="list"></div>
+<section class="page" id="p-add">
+<h2>Add a book</h2>
+<p class="mute">Cover, author, genre, summary and review fill in by themselves.</p>
+<div class="panel"><input id="t" placeholder="Book title"><input id="a" placeholder="Author (optional)">
+<button onclick="addBook()">Add to shelf</button></div>
+</section>
 
-<h2>What to read next</h2>
+<section class="page" id="p-recs">
+<h2>Suggested for you</h2>
+<p class="mute">Based on the books and authors on your shelf.</p>
 <button onclick="recommend()">Recommend books</button>
 <div id="recs"></div>
-<p id="msg" class="mute"></p>
+</section>
+
+<section class="page" id="p-set">
+<h2>Gemini key</h2>
+<div class="panel"><p class="mute">Free key from aistudio.google.com/apikey. It stays on this phone.</p>
+<input id="key" type="password" placeholder="Paste Gemini API key"><button onclick="saveKey()">Save key</button></div>
+</section>
+
+<nav id="nav">
+<button data-p="shelf" onclick="go('shelf')">Shelf</button>
+<button data-p="add" onclick="go('add')">Add book</button>
+<button data-p="recs" onclick="go('recs')">Suggested</button>
+<button data-p="set" onclick="go('set')">Key</button>
+</nav>
+
+<div id="ov" onclick="if(event.target===this)closeSheet()"><div id="sheet"></div></div>
+<div id="msg"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let books=L('books')||[], key=L('gkey')||'';
-if(!key) $('setup').open=true;
-const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 45% 45%)`};
-function saveKey(){key=$('key').value.trim();S('gkey',key);$('key').value='';$('setup').open=false;say('Key saved.')}
-function say(m){$('msg').textContent=m}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let books=L('books')||[], key=L('gkey')||'', recs=[];
+function go(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('on',e.dataset.p===p));window.scrollTo(0,0)}
+go(key?'shelf':'set');
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+let mt;function say(m){const e=$('msg');clearTimeout(mt);if(!m){e.style.display='none';return}e.textContent=m;e.style.display='block';mt=setTimeout(()=>e.style.display='none',6000)}
+function saveKey(){key=$('key').value.trim();S('gkey',key);$('key').value='';go('shelf');say('Key saved.')}
+
 const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest'];
 async function ask(prompt){
-  if(!key){$('setup').open=true;throw new Error('Add your Gemini key first (tap "Gemini key" at the top).')}
+  if(!key){go('set');throw new Error('Add your Gemini key first.')}
   let last='';
   const order=[L('goodmodel'),...MODELS].filter((m,i,a)=>m&&a.indexOf(m)===i);
   for(const m of order){
     let r,d;
-    try{
-      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),
-       {method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-      d=await r.json();
-    }catch(e){throw new Error('No internet or blocked connection. Check your network and try again.')}
-    if(r.ok){
-      try{
-        let t=d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
-        S('goodmodel',m);return JSON.parse(t);
-      }catch(e){last='AI reply was unreadable. Tap the button again.';continue}
-    }
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+      d=await r.json()}catch(e){throw new Error('No internet. Check your network.')}
+    if(r.ok){try{const t=d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();S('goodmodel',m);return JSON.parse(t)}catch(e){last='AI reply was unreadable. Try again.';continue}}
     last=d.error?.message||'Request failed';
-    if(r.status===400&&/API key/i.test(last))throw new Error('Your API key looks wrong. Re-paste it in "Gemini key".');
-    if(r.status===429)throw new Error('Free limit reached for now. Wait a minute and try again.');
+    if(r.status===400&&/API key/i.test(last))throw new Error('API key looks wrong. Re-paste it in Gemini key.');
+    if(r.status===429)throw new Error('Free limit reached. Wait a minute and retry.');
   }
   throw new Error(last);
 }
-function addBook(){
-  const t=$('t').value.trim(),a=$('a').value.trim();if(!t)return;
-  const id=Date.now();books.push({id,title:t,author:a});S('books',books);$('t').value=$('a').value='';render();details(id);
-}
-function removeBook(id){books=books.filter(b=>b.id!==id);S('books',books);render()}
-async function details(id){
-  const b=books.find(x=>x.id===id);say('Getting details for '+b.title+'...');
+async function findCover(b){
+  if(b.cover!==undefined)return;
   try{
-    const d=await ask(`Book: "${b.title}"${b.author?' by '+b.author:''}. Return JSON: {"author":string,"genre":string,"themes":[string],"summary":string (3 sentences, no spoilers),"review":string (balanced 3 sentences: strengths, weaknesses, who will like it),"rating":string (approx out of 5)}. If unsure the book exists, say so in summary.`);
-    b.info=d;if(!b.author)b.author=d.author;S('books',books);render();say('');
+    const q=new URLSearchParams({title:b.title,limit:1,fields:'cover_i,author_name'});if(b.author)q.set('author',b.author);
+    const d=await (await fetch('https://openlibrary.org/search.json?'+q)).json(),x=d.docs&&d.docs[0];
+    b.cover=x&&x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':'';
+    if(!b.author&&x&&x.author_name)b.author=x.author_name[0];
+  }catch(e){b.cover=''}
+}
+function coverEl(b,click){return `<button class="bk" onclick="${click}"><div class="cv" style="--h:${hue(b.title)}">${esc(b.title)}${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}</div></button>`}
+function rows(list,fn){
+  if(!list.length)return '';
+  let o='';for(let i=0;i<list.length;i+=3)o+=`<div class="row">${list.slice(i,i+3).map(fn).join('')}</div><div class="plank"></div>`;return o;
+}
+async function addBook(){
+  const t=$('t').value.trim(),a=$('a').value.trim();if(!t)return;
+  const b={id:Date.now(),title:t,author:a};books.push(b);S('books',books);$('t').value=$('a').value='';render();go('shelf');
+  await newBook(b);
+}
+async function newBook(b){
+  say('Finding cover...');await findCover(b);S('books',books);render();
+  await details(b.id,true);
+}
+async function details(id,quiet){
+  const b=books.find(x=>x.id===id);if(!b)return;say('Getting details for '+b.title+'...');
+  try{
+    const d=await ask(`Book: "${b.title}"${b.author?' by '+b.author:''}. Return JSON: {"title":string (correct full title),"author":string,"genre":string,"themes":[string],"summary":string (3 sentences, no spoilers),"review":string (balanced 3 sentences: strengths, weaknesses, who will like it),"rating":string (approx out of 5)}. If unsure the book exists, say so in summary.`);
+    b.info=d;if(!b.author)b.author=d.author;S('books',books);render();say('Done: '+b.title);
+    if($('ov').classList.contains('on')&&cur===id)openBook(id);
   }catch(e){say(e.message)}
 }
-function buy(t,a){const id=Date.now();books.push({id,title:t,author:a});S('books',books);render();details(id)}
+let cur=null;
+function openBook(id){
+  const b=books.find(x=>x.id===id);cur=id;const i=b.info;
+  $('sheet').innerHTML=`<div class="top">${coverEl(b,'')}<div><h3 style="margin:0">${esc(b.title)}</h3><p class="mute" style="color:#666">${esc(b.author||'Author unknown')}</p>
+   ${i?`<span class="tag">${esc(i.genre)}</span><span class="tag">${esc(i.rating)}</span>${(i.themes||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}`:''}</div></div>
+   ${i?`<h4>Summary</h4><p>${esc(i.summary)}</p><h4>Review</h4><p><i>${esc(i.review)}</i></p>`:'<p>No details yet.</p>'}
+   <button onclick="details(${id})">${i?'Refresh details':'Get summary and review'}</button>
+   <button class="ghost" onclick="removeBook(${id})">Remove</button><button class="ghost" onclick="closeSheet()">Close</button>`;
+  $('ov').classList.add('on');
+}
+function openRec(i){
+  const r=recs[i];
+  $('sheet').innerHTML=`<div class="top">${coverEl(r,'')}<div><h3 style="margin:0">${esc(r.title)}</h3><p style="color:#666">${esc(r.author)}</p><span class="tag">${esc(r.genre)}</span></div></div>
+   <h4>Why you might like it</h4><p>${esc(r.why)}</p>
+   <button onclick="buyRec(${i})">I bought this</button><button class="ghost" onclick="closeSheet()">Close</button>`;
+  $('ov').classList.add('on');
+}
+function closeSheet(){$('ov').classList.remove('on');cur=null}
+function removeBook(id){books=books.filter(b=>b.id!==id);S('books',books);closeSheet();render()}
+async function buyRec(i){
+  const r=recs[i],b={id:Date.now(),title:r.title,author:r.author,cover:r.cover};
+  books.push(b);S('books',books);closeSheet();render();go('shelf');await newBook(b);
+}
 async function recommend(){
   if(!books.length){say('Add some books first.');return}
   say('Finding recommendations...');
   try{
     const list=books.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ');
-    const d=await ask(`I own these books: ${list}. Recommend 6 other books I do NOT own, based on my authors and genres (include a mix of more by the same authors and similar authors). Return JSON array: [{"title":string,"author":string,"genre":string,"why":string (one sentence)}].`);
-    $('recs').innerHTML=d.map(r=>`<div class="book" style="--c:${hue(r.title)}"><b>${esc(r.title)}</b><br><span class="mute">${esc(r.author)}</span> <span class="tag">${esc(r.genre)}</span><p>${esc(r.why)}</p><button class="ghost" onclick="buy('${esc(r.title).replace(/'/g,'&#39;')}','${esc(r.author).replace(/'/g,'&#39;')}')">I bought this</button></div>`).join('');say('');
+    recs=await ask(`I own these books: ${list}. Recommend 6 other books I do NOT own, based on my authors and genres (mix more by the same authors and similar authors). Return JSON array: [{"title":string,"author":string,"genre":string,"why":string (one sentence)}].`);
+    $('recs').innerHTML='<p class="mute">Finding covers...</p>';
+    await Promise.all(recs.map(findCover));
+    $('recs').innerHTML=rows(recs,r=>coverEl(r,`openRec(${recs.indexOf(r)})`));say('');
   }catch(e){say(e.message)}
 }
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let view=L('view')||'all';
+function setView(v){view=v;S('view',v);render()}
+function groups(){
+  const m={};
+  books.forEach(b=>{
+    let k=view==='genre'?((b.info&&b.info.genre)||'Not sorted yet').split(/[,\/;]/)[0].trim():(b.author||'Author unknown');
+    (m[k]=m[k]||[]).push(b);
+  });
+  return Object.entries(m).sort((x,y)=>y[1].length-x[1].length);
+}
 function render(){
   const n={};books.forEach(b=>{if(b.author)n[b.author]=(n[b.author]||0)+1});
-  $('authors').innerHTML=Object.entries(n).sort((x,y)=>y[1]-x[1]).map(([a,c])=>`<span>${esc(a)} · ${c}</span>`).join('')||'<span class="mute">None yet</span>';
-  $('list').innerHTML=books.map(b=>{const i=b.info;return `<div class="book" style="--c:${hue(b.title)}">
-   <b>${esc(b.title)}</b><br><span class="mute">${esc(b.author||'Author unknown')}</span>
-   ${i?`<p><span class="tag">${esc(i.genre)}</span><span class="tag">${esc(i.rating)}</span>${(i.themes||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</p><p>${esc(i.summary)}</p><p><i>${esc(i.review)}</i></p>`:''}
-   <button class="ghost" onclick="details(${b.id})">${i?'Refresh':'Summary and review'}</button>
-   <button class="ghost" onclick="removeBook(${b.id})">Remove</button></div>`}).join('')||'<p class="mute">No books yet. Add your first one above.</p>';
+  $('authors').innerHTML=Object.entries(n).sort((x,y)=>y[1]-x[1]).map(([a,c])=>`<span>${esc(a)} · ${c}</span>`).join('')||'<span>None yet</span>';
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
+  const card=b=>coverEl(b,`openBook(${b.id})`);
+  if(!books.length)$('shelf').innerHTML='<div class="row"><div class="empty">Your shelf is empty. Add your first book above.</div></div><div class="plank"></div>';
+  else if(view==='all')$('shelf').innerHTML=rows(books,card);
+  else $('shelf').innerHTML=groups().map(([k,l])=>`<h3 class="gh">${esc(k)} <small>(${l.length})</small></h3>`+rows(l,card)).join('');
+  books.filter(b=>b.cover===undefined).forEach(async b=>{await findCover(b);S('books',books);render()});
 }
 render();
 </script></body></html>
