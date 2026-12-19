@@ -1,199 +1,244 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Bookshelf</title>
-<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#1f3a3d;--wood:#8a5a34;--woodd:#5e3a1e;--ink:#f2efe8;--mute:#a9bcbc;--card:#fbf8f1;--dark:#222;--acc:#e0b04a}
+:root{--bg:#f2f2f7;--side:#f7f7fa;--card:#fff;--text:#111;--sub:#6b6b72;--line:#e3e3e8;--pink:#e0289f;--sel:#f0f0f5}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--side:#101012;--card:#1c1c1e;--text:#fff;--sub:#9a9aa1;--line:#2c2c2e;--pink:#ee3fb0;--sel:#26262a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;padding:16px 14px 100px;max-width:640px;margin:auto}
-h1{font-size:26px;margin:6px 0 2px}h2{font-size:17px;margin:26px 0 10px}p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
-input,button{font:inherit}
-input{width:100%;padding:11px;border:0;border-radius:8px;background:#fff;color:#222;margin:4px 0}
-button{background:var(--acc);color:#2a1d05;border:0;border-radius:8px;padding:10px 14px;margin:4px 6px 4px 0;font-weight:600}
-button.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff55}
-details{background:#ffffff14;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer}
-.panel{background:#ffffff14;border-radius:10px;padding:10px 12px}
-.seg{display:flex;gap:6px;margin-bottom:6px}.seg button{background:transparent;color:var(--ink);border:1px solid #ffffff55;margin:0}
-.seg button.on{background:var(--acc);color:#2a1d05;border-color:var(--acc)}
-.gh{font-size:16px;margin:20px 0 0;color:var(--acc)}.gh small{color:var(--mute);font-weight:400}
-.page{display:none}.page.on{display:block}
-#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#14282a;border-top:1px solid #ffffff22;z-index:8;padding-bottom:env(safe-area-inset-bottom,0)}
-#nav button{flex:1;background:none;color:var(--mute);border-radius:0;margin:0;padding:14px 4px;font-weight:600}
-#nav button.on{color:var(--acc);box-shadow:0 -3px 0 var(--acc) inset}
-.chips span{display:inline-block;background:#ffffff1a;border-radius:14px;padding:3px 11px;margin:3px 4px 3px 0;font-size:14px}
-/* shelf */
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end;padding:14px 14px 0;min-height:150px;
-  background:linear-gradient(#0000,#00000040);border-radius:4px 4px 0 0;margin-top:6px}
-.plank{height:16px;background:linear-gradient(var(--wood),var(--woodd));border-radius:0 0 4px 4px;box-shadow:0 10px 14px #0007;margin-bottom:10px}
-.bk{position:relative;aspect-ratio:2/3;border-radius:2px 5px 5px 2px;cursor:pointer;background:none;padding:0;margin:0;border:0;
-  box-shadow:-3px 0 0 #0004 inset,4px 4px 10px #0009;overflow:hidden;transition:transform .15s;transform-origin:bottom}
-.bk:active{transform:translateY(-6px)}
-.cv{position:absolute;inset:0;background:hsl(var(--h) 40% 32%);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-weight:700;font-size:13px;line-height:1.25;color:#fff;border-left:5px solid #0003}
+html,body{height:100%;margin:0}
+body{font:16px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;color:var(--pink);padding:8px 10px;border-radius:8px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pink)}
+h1{font-size:30px;margin:8px 16px 12px;font-weight:800}
+#app{display:grid;grid-template-columns:260px 340px 1fr;height:100%}
+aside,main,section{overflow-y:auto;height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-top:12px}
+main{background:var(--card);border-right:1px solid var(--line)}
+section{background:var(--bg)}
+header{display:flex;justify-content:space-between;min-height:44px;padding:4px 6px}
+.back{display:none}
+.sh{display:flex;align-items:center;gap:10px;margin:2px 8px;padding:10px;border-radius:8px;cursor:pointer}
+.sh svg{width:22px;height:22px;color:var(--pink);fill:none}
+.sh span{flex:1}.sh b{font-weight:400;color:var(--sub)}
+.sh.on{background:var(--sel)}
+.foot{margin-top:auto;padding:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start}
+.row{display:flex;gap:12px;padding:10px 14px;cursor:pointer;margin:2px 8px;border-radius:8px}
+.row .t{font-weight:600}.row .s{font-size:13px;color:var(--sub)}
+.row.on{background:var(--pink);color:#fff}.row.on .s{color:#fff}
+.cv{position:relative;flex:none;width:48px;height:70px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--pink) 22%,var(--card));display:grid;place-items:center;font-weight:800;color:var(--pink)}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.empty{padding:30px 10px;text-align:center;color:var(--mute);grid-column:1/-1}
-/* sheet */
-#ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
-#ov.on{display:flex}
-#sheet{background:var(--card);color:#222;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
-#sheet .top{display:flex;gap:14px}#sheet .bk{width:34%;flex:none;cursor:default}
-.tag{display:inline-block;background:#0000000f;border-radius:12px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0}
-#sheet button.ghost{color:#222;border-color:#0003}
-#msg{position:fixed;left:0;right:0;bottom:58px;background:#000c;color:#fff;padding:10px 14px;font-size:14px;display:none;z-index:10}
-</style></head><body>
-<h1>My Bookshelf</h1>
+.big .cv{width:72px;height:104px}
+.empty{color:var(--sub);padding:16px;text-align:center}
+.card{background:var(--card);border-radius:10px;margin:0 16px 18px;overflow:hidden}
+.card>div{padding:10px 14px;border-top:1px solid var(--line)}.card>div:first-child{border-top:0}
+.card label{display:block;font-weight:700;font-size:14px}
+.card input,.card select,.card textarea{width:100%;border:0;background:none;padding:2px 0;margin-top:2px;color:var(--text)}
+.card p{margin:4px 0 0;white-space:pre-wrap}
+.big{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--card);border-radius:10px;margin:0 16px 18px}
+.big h2{margin:0;font-size:20px}.big .s{color:var(--sub)}
+.pill{background:var(--pink);color:#fff;border-radius:10px;padding:10px 16px;margin:0 16px 10px;display:inline-block}
+dialog{border:0;border-radius:14px;background:var(--card);color:var(--text);width:min(520px,92vw);max-height:86vh;padding:16px}
+dialog::backdrop{background:#0008}
+dialog input,dialog select{width:100%;padding:10px;margin:4px 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.pri{background:var(--pink);color:#fff;padding:10px 16px}
+.bar{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:9}
+@media(max-width:820px){
+ #app{display:block}
+ aside,main,section{display:none;width:100%}
+ [data-view=shelves] aside,[data-view=list] main,[data-view=detail] section{display:flex}
+ main,section{display:none}
+ [data-view=list] main,[data-view=detail] section{display:block}
+ .back{display:block}
+}
+</style>
+</head>
+<body>
+<svg style="display:none"><symbol id="f" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol></svg>
 
-<section class="page" id="p-shelf">
-<p class="mute">Tap a book for its summary and review.</p>
-<h2>Authors you buy most</h2><div id="authors" class="chips"></div>
-<h2>Your shelf</h2>
-<div class="seg" id="seg"><button data-v="all" onclick="setView('all')">All</button><button data-v="genre" onclick="setView('genre')">By genre</button><button data-v="author" onclick="setView('author')">By author</button></div>
-<div id="shelf"></div>
-</section>
+<div id="app" data-view="shelves">
+ <aside>
+  <h1>My Library</h1>
+  <div id="shelves"></div>
+  <div class="foot">
+   <button data-a="add">＋ Add book</button>
+   <button data-a="rec">✨ Recommend books</button>
+   <button data-a="set">Settings</button>
+  </div>
+ </aside>
+ <main>
+  <header><button class="back" data-go="shelves">‹ Library</button><span></span><button data-a="add">＋ Add</button></header>
+  <h1 id="ltitle"></h1>
+  <div id="list"></div>
+ </main>
+ <section>
+  <header><button class="back" data-go="list">‹ Back</button></header>
+  <div id="detail"></div>
+ </section>
+</div>
 
-<section class="page" id="p-add">
-<h2>Add a book</h2>
-<p class="mute">Cover, author, genre, summary and review fill in by themselves.</p>
-<div class="panel"><input id="t" placeholder="Book title"><input id="a" placeholder="Author (optional)">
-<button onclick="addBook()">Add to shelf</button></div>
-</section>
+<dialog id="dAdd">
+ <h2 style="margin-top:0">Add a book</h2>
+ <label>Shelf<select id="aShelf"></select></label>
+ <label>Search by title or author</label>
+ <div style="display:flex;gap:8px"><input id="q" placeholder="e.g. Atomic Habits"><button class="pri" data-a="search">Search</button></div>
+ <div id="res" style="max-height:34vh;overflow:auto"></div>
+ <label>Or add it manually</label>
+ <input id="mT" placeholder="Title"><input id="mA" placeholder="Author">
+ <div class="bar"><button data-a="close">Cancel</button><button class="pri" data-a="manual">Add book</button></div>
+</dialog>
 
-<section class="page" id="p-recs">
-<h2>Suggested for you</h2>
-<p class="mute">Based on the books and authors on your shelf.</p>
-<button onclick="recommend()">Recommend books</button>
-<div id="recs"></div>
-</section>
+<dialog id="dSet">
+ <h2 style="margin-top:0">Settings</h2>
+ <label>Gemini API key (free)</label>
+ <input id="key" type="password" placeholder="Paste your key here">
+ <p class="s" style="color:var(--sub);font-size:14px">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--pink)">aistudio.google.com/apikey</a>. It stays in this browser only.</p>
+ <div class="bar"><button data-a="close">Cancel</button><button class="pri" data-a="saveKey">Save</button></div>
+</dialog>
 
-<section class="page" id="p-set">
-<h2>Gemini key</h2>
-<div class="panel"><p class="mute">Free key from aistudio.google.com/apikey. It stays on this phone.</p>
-<input id="key" type="password" placeholder="Paste Gemini API key"><button onclick="saveKey()">Save key</button></div>
-</section>
+<dialog id="dRec">
+ <h2 style="margin-top:0">Recommended for you</h2>
+ <div id="recBody"></div>
+ <div class="bar"><button data-a="close">Close</button></div>
+</dialog>
 
-<nav id="nav">
-<button data-p="shelf" onclick="go('shelf')">Shelf</button>
-<button data-p="add" onclick="go('add')">Add book</button>
-<button data-p="recs" onclick="go('recs')">Suggested</button>
-<button data-p="set" onclick="go('set')">Key</button>
-</nav>
-
-<div id="ov" onclick="if(event.target===this)closeSheet()"><div id="sheet"></div></div>
-<div id="msg"></div>
+<div id="toast"></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let books=L('books')||[], key=L('gkey')||'', recs=[];
-function go(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('on',e.dataset.p===p));window.scrollTo(0,0)}
-go(key?'shelf':'set');
-const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
-let mt;function say(m){const e=$('msg');clearTimeout(mt);if(!m){e.style.display='none';return}e.textContent=m;e.style.display='block';mt=setTimeout(()=>e.style.display='none',6000)}
-function saveKey(){key=$('key').value.trim();S('gkey',key);$('key').value='';go('shelf');say('Key saved.')}
+const MODEL='gemini-flash-latest';
+const SH=[['reading','Currently reading'],['read','Read'],['want','Want to read']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let books=load('bs_books',[]),key=load('bs_key',''),found=[],recs=[];
+let st={shelf:'reading',id:null,view:'shelves'};
+const get=id=>books.find(b=>b.id==id);
+const persist=()=>save('bs_books',books);
 
-const MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest'];
-async function ask(prompt){
-  if(!key){go('set');throw new Error('Add your Gemini key first.')}
-  let last='';
-  const order=[L('goodmodel'),...MODELS].filter((m,i,a)=>m&&a.indexOf(m)===i);
-  for(const m of order){
-    let r,d;
-    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-      d=await r.json()}catch(e){throw new Error('No internet. Check your network.')}
-    if(r.ok){try{const t=d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();S('goodmodel',m);return JSON.parse(t)}catch(e){last='AI reply was unreadable. Try again.';continue}}
-    last=d.error?.message||'Request failed';
-    if(r.status===400&&/API key/i.test(last))throw new Error('API key looks wrong. Re-paste it in Gemini key.');
-    if(r.status===429)throw new Error('Free limit reached. Wait a minute and retry.');
-  }
-  throw new Error(last);
-}
-async function findCover(b){
-  if(b.cover!==undefined)return;
-  try{
-    const q=new URLSearchParams({title:b.title,limit:1,fields:'cover_i,author_name'});if(b.author)q.set('author',b.author);
-    const d=await (await fetch('https://openlibrary.org/search.json?'+q)).json(),x=d.docs&&d.docs[0];
-    b.cover=x&&x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg':'';
-    if(!b.author&&x&&x.author_name)b.author=x.author_name[0];
-  }catch(e){b.cover=''}
-}
-function coverEl(b,click){return `<button class="bk" onclick="${click}"><div class="cv" style="--h:${hue(b.title)}">${esc(b.title)}${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}</div></button>`}
-function rows(list,fn){
-  if(!list.length)return '';
-  let o='';for(let i=0;i<list.length;i+=3)o+=`<div class="row">${list.slice(i,i+3).map(fn).join('')}</div><div class="plank"></div>`;return o;
-}
-async function addBook(){
-  const t=$('t').value.trim(),a=$('a').value.trim();if(!t)return;
-  const b={id:Date.now(),title:t,author:a};books.push(b);S('books',books);$('t').value=$('a').value='';render();go('shelf');
-  await newBook(b);
-}
-async function newBook(b){
-  say('Finding cover...');await findCover(b);S('books',books);render();
-  await details(b.id,true);
-}
-async function details(id,quiet){
-  const b=books.find(x=>x.id===id);if(!b)return;say('Getting details for '+b.title+'...');
-  try{
-    const d=await ask(`Book: "${b.title}"${b.author?' by '+b.author:''}. Return JSON: {"title":string (correct full title),"author":string,"genre":string,"themes":[string],"summary":string (3 sentences, no spoilers),"review":string (balanced 3 sentences: strengths, weaknesses, who will like it),"rating":string (approx out of 5)}. If unsure the book exists, say so in summary.`);
-    b.info=d;if(!b.author)b.author=d.author;S('books',books);render();say('Done: '+b.title);
-    if($('ov').classList.contains('on')&&cur===id)openBook(id);
-  }catch(e){say(e.message)}
-}
-let cur=null;
-function openBook(id){
-  const b=books.find(x=>x.id===id);cur=id;const i=b.info;
-  $('sheet').innerHTML=`<div class="top">${coverEl(b,'')}<div><h3 style="margin:0">${esc(b.title)}</h3><p class="mute" style="color:#666">${esc(b.author||'Author unknown')}</p>
-   ${i?`<span class="tag">${esc(i.genre)}</span><span class="tag">${esc(i.rating)}</span>${(i.themes||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}`:''}</div></div>
-   ${i?`<h4>Summary</h4><p>${esc(i.summary)}</p><h4>Review</h4><p><i>${esc(i.review)}</i></p>`:'<p>No details yet.</p>'}
-   <button onclick="details(${id})">${i?'Refresh details':'Get summary and review'}</button>
-   <button class="ghost" onclick="removeBook(${id})">Remove</button><button class="ghost" onclick="closeSheet()">Close</button>`;
-  $('ov').classList.add('on');
-}
-function openRec(i){
-  const r=recs[i];
-  $('sheet').innerHTML=`<div class="top">${coverEl(r,'')}<div><h3 style="margin:0">${esc(r.title)}</h3><p style="color:#666">${esc(r.author)}</p><span class="tag">${esc(r.genre)}</span></div></div>
-   <h4>Why you might like it</h4><p>${esc(r.why)}</p>
-   <button onclick="buyRec(${i})">I bought this</button><button class="ghost" onclick="closeSheet()">Close</button>`;
-  $('ov').classList.add('on');
-}
-function closeSheet(){$('ov').classList.remove('on');cur=null}
-function removeBook(id){books=books.filter(b=>b.id!==id);S('books',books);closeSheet();render()}
-async function buyRec(i){
-  const r=recs[i],b={id:Date.now(),title:r.title,author:r.author,cover:r.cover};
-  books.push(b);S('books',books);closeSheet();render();go('shelf');await newBook(b);
-}
-async function recommend(){
-  if(!books.length){say('Add some books first.');return}
-  say('Finding recommendations...');
-  try{
-    const list=books.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ');
-    recs=await ask(`I own these books: ${list}. Recommend 6 other books I do NOT own, based on my authors and genres (mix more by the same authors and similar authors). Return JSON array: [{"title":string,"author":string,"genre":string,"why":string (one sentence)}].`);
-    $('recs').innerHTML='<p class="mute">Finding covers...</p>';
-    await Promise.all(recs.map(findCover));
-    $('recs').innerHTML=rows(recs,r=>coverEl(r,`openRec(${recs.indexOf(r)})`));say('');
-  }catch(e){say(e.message)}
-}
-let view=L('view')||'all';
-function setView(v){view=v;S('view',v);render()}
-function groups(){
-  const m={};
-  books.forEach(b=>{
-    let k=view==='genre'?((b.info&&b.info.genre)||'Not sorted yet').split(/[,\/;]/)[0].trim():(b.author||'Author unknown');
-    (m[k]=m[k]||[]).push(b);
-  });
-  return Object.entries(m).sort((x,y)=>y[1].length-x[1].length);
-}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.x);toast.x=setTimeout(()=>t.style.display='none',3500)}
+
+function cover(b){return `<div class="cv"><span>${esc((b.title||'?')[0])}</span>${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}</div>`}
+
 function render(){
-  const n={};books.forEach(b=>{if(b.author)n[b.author]=(n[b.author]||0)+1});
-  $('authors').innerHTML=Object.entries(n).sort((x,y)=>y[1]-x[1]).map(([a,c])=>`<span>${esc(a)} · ${c}</span>`).join('')||'<span>None yet</span>';
-  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
-  const card=b=>coverEl(b,`openBook(${b.id})`);
-  if(!books.length)$('shelf').innerHTML='<div class="row"><div class="empty">Your shelf is empty. Add your first book above.</div></div><div class="plank"></div>';
-  else if(view==='all')$('shelf').innerHTML=rows(books,card);
-  else $('shelf').innerHTML=groups().map(([k,l])=>`<h3 class="gh">${esc(k)} <small>(${l.length})</small></h3>`+rows(l,card)).join('');
-  books.filter(b=>b.cover===undefined).forEach(async b=>{await findCover(b);S('books',books);render()});
+ $('#app').dataset.view=st.view;
+ $('#shelves').innerHTML=SH.map(([k,n])=>`<div class="sh ${st.shelf==k?'on':''}" data-s="${k}"><svg><use href="#f"/></svg><span>${n}</span><b>${books.filter(b=>b.shelf==k).length}</b></div>`).join('');
+ $('#ltitle').textContent=SH.find(s=>s[0]==st.shelf)[1];
+ const l=books.filter(b=>b.shelf==st.shelf);
+ $('#list').innerHTML=l.length?l.map(b=>`<div class="row ${b.id==st.id?'on':''}" data-id="${b.id}">${cover(b)}<div><div class="t">${esc(b.title)}</div><div class="s">by ${esc(b.author||'Unknown')}${b.pages?', '+esc(b.pages)+' pages':''}</div></div></div>`).join(''):'<p class="empty">No books on this shelf yet. Tap Add to add one.</p>';
+ detail();
 }
+
+function detail(){
+ const b=get(st.id),d=$('#detail');
+ if(!b){d.innerHTML='<p class="empty">Select a book to see its details.</p>';return}
+ d.innerHTML=`
+ <h1>${esc(b.title)}</h1>
+ <div class="big">${cover(b)}<div><h2>${esc(b.title)}</h2><div class="s">${esc(b.author||'')}</div></div></div>
+ <div class="card">
+  <div><label>Author</label><input data-f="author" value="${esc(b.author)}"></div>
+  <div><label>Genre</label><input data-f="genre" value="${esc(b.genre)}" placeholder="Fill with AI below"></div>
+ </div>
+ <div class="card">
+  <div><label>ISBN</label><input data-f="isbn" value="${esc(b.isbn)}"></div>
+  <div><label>Pages</label><input data-f="pages" inputmode="numeric" value="${esc(b.pages)}"></div>
+ </div>
+ <div class="card"><div><label>Reading status</label>
+  <select data-f="shelf">${SH.map(([k,n])=>`<option value="${k}" ${b.shelf==k?'selected':''}>${n}</option>`).join('')}</select></div></div>
+ <div class="card">
+  <div><label>Summary</label><p>${esc(b.summary)||'<span style="color:var(--sub)">Not generated yet.</span>'}</p></div>
+  <div><label>Review</label><p>${esc(b.review)||'<span style="color:var(--sub)">Not generated yet.</span>'}</p></div>
+  <div><button data-a="ai" id="aiBtn">✨ ${b.summary?'Regenerate':'Fill'} genre, summary and review with AI</button>
+  <div class="s" style="font-size:12px;color:var(--sub)">AI text can contain mistakes. Check before relying on it.</div></div>
+ </div>
+ <div style="margin:0 16px 30px"><button data-a="del" style="color:#d33">Delete book</button></div>`;
+}
+
+async function gem(prompt){
+ if(!key){toast('Add your free Gemini key in Settings first.');openSet();throw new Error('nokey')}
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
+  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+  body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+ const d=await r.json();
+ if(!r.ok)throw new Error(d.error&&d.error.message||'AI request failed');
+ const t=d.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
+ return JSON.parse(t);
+}
+
+async function fillAI(){
+ const b=get(st.id),btn=$('#aiBtn');if(!b)return;
+ btn.textContent='Thinking…';btn.disabled=true;
+ try{
+  const r=await gem(`Book: "${b.title}" by ${b.author||'unknown author'}. Reply only with JSON: {"genre":"main genre, 1-3 words","summary":"3-4 sentence spoilerfree summary","review":"2-3 sentence balanced review based on the book's general reception"}. If you do not know this book, say so in the summary and leave genre empty.`);
+  b.genre=r.genre||b.genre;b.summary=r.summary||'';b.review=r.review||'';persist();render();
+ }catch(e){if(e.message!='nokey')toast('AI error: '+e.message);detail()}
+}
+
+async function recommend(){
+ $('#dRec').showModal();
+ if(books.length<1){$('#recBody').innerHTML='<p class="empty">Add a few books first so I can suggest similar ones.</p>';return}
+ $('#recBody').innerHTML='<p class="empty">Finding books you may like…</p>';
+ try{
+  const list=books.map(b=>`"${b.title}" by ${b.author||'unknown'} (${b.shelf})`).join('; ');
+  recs=await gem(`Reader's books: ${list}. Recommend 5 other real books they have not listed, matching their taste. Reply only with a JSON array: [{"title":"","author":"","why":"one short sentence"}]`);
+  $('#recBody').innerHTML=recs.map((r,i)=>`<div class="row" style="cursor:default;margin:0"><div style="flex:1"><div class="t">${esc(r.title)}</div><div class="s">by ${esc(r.author)}</div><div class="s">${esc(r.why)}</div></div><button data-rec="${i}">Want to read</button></div>`).join('');
+ }catch(e){$('#recBody').innerHTML=`<p class="empty">${e.message=='nokey'?'Add your Gemini key in Settings, then try again.':'Could not get recommendations: '+esc(e.message)}</p>`}
+}
+
+function addBook(o){
+ const b={id:Date.now()+Math.random(),title:o.title,author:o.author||'',isbn:o.isbn||'',pages:o.pages||'',cover:o.cover||'',genre:'',summary:'',review:'',shelf:$('#aShelf').value||'want'};
+ books.push(b);persist();st.shelf=b.shelf;st.id=b.id;st.view='detail';
+ $('#dAdd').close();$('#dRec').close();render();
+}
+
+async function search(){
+ const q=$('#q').value.trim();if(!q)return;
+ $('#res').innerHTML='<p class="empty">Searching…</p>';
+ try{
+  const r=await fetch('https://openlibrary.org/search.json?limit=8&fields=title,author_name,cover_i,number_of_pages_median,isbn&q='+encodeURIComponent(q));
+  found=(await r.json()).docs||[];
+  $('#res').innerHTML=found.length?found.map((x,i)=>`<div class="row" data-r="${i}" style="margin:0">${cover({title:x.title,cover:x.cover_i?`https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg`:''})}<div><div class="t">${esc(x.title)}</div><div class="s">by ${esc((x.author_name||[])[0]||'Unknown')}</div></div></div>`).join(''):'<p class="empty">No results. Add it manually below.</p>';
+ }catch(e){$('#res').innerHTML='<p class="empty">Search failed. Check your internet or add it manually below.</p>'}
+}
+
+function openAdd(){
+ $('#aShelf').innerHTML=SH.map(([k,n])=>`<option value="${k}" ${k==st.shelf?'selected':''}>${n}</option>`).join('');
+ $('#q').value='';$('#res').innerHTML='';$('#mT').value='';$('#mA').value='';$('#dAdd').showModal();
+}
+function openSet(){$('#key').value=key;$('#dSet').showModal()}
+
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const go=t.closest('[data-go]');if(go){st.view=go.dataset.go;render();return}
+ const sh=t.closest('[data-s]');if(sh){st.shelf=sh.dataset.s;st.id=null;st.view='list';render();return}
+ const row=t.closest('.row[data-id]');if(row){st.id=row.dataset.id;st.view='detail';render();return}
+ const rs=t.closest('[data-r]');if(rs){const x=found[rs.dataset.r];addBook({title:x.title,author:(x.author_name||[])[0],pages:x.number_of_pages_median,isbn:(x.isbn||[])[0],cover:x.cover_i?`https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg`:''});return}
+ const rc=t.closest('[data-rec]');if(rc){const x=recs[rc.dataset.rec];$('#aShelf').innerHTML='<option value="want">Want to read</option>';addBook({title:x.title,author:x.author});return}
+ const a=t.closest('[data-a]');if(!a)return;
+ switch(a.dataset.a){
+  case 'add':openAdd();break;
+  case 'rec':recommend();break;
+  case 'set':openSet();break;
+  case 'close':a.closest('dialog').close();break;
+  case 'search':search();break;
+  case 'manual':{const ti=$('#mT').value.trim();if(!ti){toast('Enter a title.');break}addBook({title:ti,author:$('#mA').value.trim()});break}
+  case 'saveKey':key=$('#key').value.trim();save('bs_key',key);$('#dSet').close();toast('Key saved.');break;
+  case 'ai':fillAI();break;
+  case 'del':if(confirm('Delete this book?')){books=books.filter(b=>b.id!=st.id);st.id=null;st.view='list';persist();render()}break;
+ }
+});
+document.addEventListener('change',e=>{
+ const f=e.target.dataset.f,b=get(st.id);if(!f||!b)return;
+ b[f]=e.target.value;
+ if(f=='shelf')st.shelf=b.shelf;
+ persist();render();
+});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter')search()});
 render();
-</script></body></html>
+</script>
+</body>
+</html>
